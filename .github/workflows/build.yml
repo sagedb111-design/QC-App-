@@ -5,14 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: deps
-        run: sudo apt-get update && sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
-      - name: buildozer
-        run: pip install "cython<3" buildozer
-      - name: build
-        run: buildozer android debug
-      - name: upload
-        uses: actions/upload-artifact@v4
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y git zip unzip
+      - run: sudo apt-get install -y openjdk-17-jdk
+      - run: sudo apt-get install -y autoconf libtool
+      - run: sudo apt-get install -y pkg-config cmake
+      - run: sudo apt-get install -y zlib1g-dev
+      - run: sudo apt-get install -y libffi-dev libssl-dev
+      - run: sudo apt-get install -y libncurses-dev
+      - run: pip install "cython<3" buildozer
+      - run: buildozer android debug
+      - uses: actions/upload-artifact@v4
         with:
           name: apk
           path: bin/*.apk
