@@ -1,0 +1,21 @@
+name: Build APK 5
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev
+      - run: pip install "cython<3" buildozer
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager --install "platform-tools" "platforms;android-33" "build-tools;34.0.0"
+      - run: cp -r $ANDROID_SDK_ROOT/cmdline-tools/latest $ANDROID_SDK_ROOT/tools
+      - run: sed -i '/^android.api = /a android.ndk = 25b' buildozer.spec
+      - run: mkdir -p $HOME/.buildozer/android/platform && ln -sfn $ANDROID_SDK_ROOT $HOME/.buildozer/android/platform/android-sdk
+      - run: set -o pipefail; buildozer android debug 2>&1 | tee /tmp/b.log
+      - if: failure()
+        run: grep -iE "error|exception|traceback|not found|cannot|no such" /tmp/b.log | head -30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: bin/*.apk
