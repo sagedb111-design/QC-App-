@@ -1,0 +1,21 @@
+name: Build APK 3
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
+      - run: pip install "cython<3" buildozer
+      - uses: android-actions/setup-android@v4
+      - run: yes | sdkmanager --licenses > /dev/null || true
+      - run: sdkmanager --install "platform-tools" "platforms;android-33" "build-tools;34.0.0"
+      - run: sed -i '/^android.api = /a android.skip_update = True' buildozer.spec
+      - run: cat buildozer.spec
+      - run: mkdir -p $HOME/.buildozer/android/platform && ln -sfn ${ANDROID_SDK_ROOT:-$ANDROID_HOME} $HOME/.buildozer/android/platform/android-sdk
+      - run: buildozer android debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: bin/*.apk
